@@ -1,0 +1,10 @@
+@dot(a:v,b:v)=sum(i:len(a),a[i]*b[i])
+@fib(n){
+  a=0
+  b=1
+  for n { t=a+b; a=b; b=t }
+  a
+}
+main(){
+  print(json({dot:dot([1,2,3],[4,5,6]),fib:fib(20)}))
+}

@@ -1,0 +1,33 @@
+{
+  "language":"Tersyl",
+  "version":"0.1.0",
+  "extension":".tyl",
+  "entry":"main()",
+  "grammar":[
+    "unit := ('use' name | function)*",
+    "function := '@'? name '(' params? ')' (':' scalar)? ('=' expr | block)",
+    "params := name (':' type)? (',' name (':' type)?)*",
+    "block := '{' statement* '}'",
+    "statement := name assign expr | expr | 'return' expr | 'if' expr block ('else' block)? | 'while' expr block | 'for' (name ':')? expr block",
+    "assign := '=' | '+=' | '-=' | '*=' | '/='",
+    "expr := literal | name | '(' expr ')' | unary expr | expr binary expr | expr '?' expr ':' expr | name '(' args? ')' | name '.' name '(' args? ')' | expr '[' expr ']' | expr '.' name | '[' args? ']' | '{' fields? '}' | 'sum' '(' name ':' expr ',' expr ')'",
+    "args := expr (',' expr)*",
+    "fields := name ':' expr (',' name ':' expr)*",
+    "literal := decimal | JSON-string | true | false | null",
+    "name := [a-zA-Z_][a-zA-Z_0-9]* except keywords"
+  ],
+  "precedenceLowToHigh":["?:","||","&&","== !=","< <= > >=","+ -","* / %","! unary-minus","call index field"],
+  "types":{"i":"signed wrapping i32","f":"f64","v":"read-only i32 vector","d":"read-only f64 vector"},
+  "rules":[
+    "End simple statements with newline or semicolon. Use # for line comments.",
+    "First assignment introduces a local. Final expression of function returns its value.",
+    "for i:n and sum(i:n,term) visit 0 through n-1. Evaluate n once.",
+    "Plain function is dynamic host code. JSON values, arrays, HTTP. Calls implicitly await network effects.",
+    "@ function is pure WebAssembly. Parameters default i. Result i or f, default i. Decimal point or exponent means f. No implicit numeric conversions.",
+    "Kernel builtins: len, int, float, sqrt. Only kernels may be called from kernels.",
+    "use alias imports a locked package. Call alias.fn(args). Builtin arities below are [exact] or [min,max]."
+  ],
+  "examples":["@sq(n)=sum(i:n,i*i)","@dot(a:d,b:d):f=sum(i:len(a),a[i]*b[i])","main()=print(sq(10))"],
+  "repair":"tersyl check FILE --json",
+  "focus":"tersyl context FILE FUNCTION"
+}

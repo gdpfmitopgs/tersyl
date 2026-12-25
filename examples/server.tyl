@@ -1,0 +1,11 @@
+@dot(a:d,b:d):f=sum(i:len(a),a[i]*b[i])
+route(r){
+  if r.method=="POST" && r.path=="/dot" {
+    a=r.body.a
+    b=r.body.b
+    assert(len(a)==len(b))
+    return {value:dot(a,b)}
+  }
+  {service:"Tersyl",endpoint:"POST /dot"}
+}
+main()=serve(8787,route)

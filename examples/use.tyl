@@ -1,0 +1,2 @@
+use stats
+main()=print(stats.norm([3,4]))

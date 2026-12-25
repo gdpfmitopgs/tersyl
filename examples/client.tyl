@@ -1,0 +1,4 @@
+main(){
+  result=post("http://127.0.0.1:8787/dot",{a:[0.5,2],b:[4,7]})
+  print(result.value)
+}

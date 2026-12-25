@@ -1,0 +1,2 @@
+@energy(x:d):f=sum(i:len(x),x[i]*x[i])
+@norm(x:d):f=sqrt(energy(x))

@@ -1,0 +1,9 @@
+node_modules/
+.tersyl/
+*.tmp
+*.tgz
+*.wasm
+dist/
+coverage/
+.env
+.DS_Store
