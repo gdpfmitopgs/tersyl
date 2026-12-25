@@ -7,10 +7,10 @@ Install <a href="https://nodejs.org/en/download">Node.js 22 or later</a> with np
 node --version
 npm --version
 ## global|Install the CLI globally
-Install the <a href="https://www.npmjs.com/package/tersyl">tersyl package</a> once to use the command from any directory.
+Install the <a href="https://www.npmjs.com/package/tersyl-lang">tersyl-lang package</a> once to use the command from any directory.
 
 ::Terminal
-npm install -g tersyl
+npm install -g tersyl-lang
 
 ::Verify installation
 tersyl --version
@@ -36,21 +36,21 @@ tersyl run hello.tyl
 If you prefer to avoid global changes, install the CLI in an existing npm project. Commit your package manifest and npm lockfile to share the compiler version with your team.
 
 ::Terminal
-npm install --save-dev tersyl
+npm install --save-dev tersyl-lang
 npx tersyl run hello.tyl
 
-For an application that imports the compiler at runtime, use <code>npm install tersyl</code> and see <a href="api.html#library">the Node.js example</a>. The separate <code>tersyl install</code> command restores <a href="packages.html">Tersyl source packages</a> from <code>tersyl.lock</code>.
+For an application that imports the compiler at runtime, use <code>npm install tersyl-lang</code> and see <a href="api.html#library">the Node.js example</a>. The separate <code>tersyl install</code> command restores <a href="packages.html">Tersyl source packages</a> from <code>tersyl.lock</code>.
 ## update|Update or uninstall
 To update the global CLI to the current npm release, run the following.
 
 ::Terminal
-npm install -g tersyl@latest
+npm install -g tersyl-lang@latest
 tersyl --version
 
 To remove the global command, run the command below. Your programs stay on disk.
 
 ::Terminal
-npm uninstall -g tersyl
+npm uninstall -g tersyl-lang
 ## checkout|Optional source checkout
 Download the <a href="https://github.com/gdpfmitopgs/tersyl/archive/refs/tags/v0.1.0.zip">v0.1.0 ZIP</a> or use <a href="https://git-scm.com/downloads">Git</a> to get the examples, tests and benchmarks.
 
@@ -217,10 +217,10 @@ This server is for loopback development. It has no authentication or TLS. Run on
 Install the compiler as a dependency in your Node.js project.
 
 ::Terminal
-npm install tersyl
+npm install tersyl-lang
 
 ::example.mjs
-import { compile, instantiate } from 'tersyl'
+import { compile, instantiate } from 'tersyl-lang'
 const app = await instantiate(compile('@squares(n)=sum(i:n,i*i)'))
 console.log(app.squares(10))
 
@@ -289,7 +289,7 @@ The dot product used 65,536 pairs of f64 values. With data already in WebAssembl
 PAGE help|Troubleshooting
 Check the command, file location and permissions before changing your program.
 ## path|Command not found
-Confirm <code>node --version</code> reports v22 or later. Run <code>npm list -g tersyl --depth=0</code> to confirm npm installed the package. Then run <code>npm prefix -g</code> and check that the global executable directory is on PATH. Reopen the terminal. On Windows use <code>tersyl.cmd</code>. If global installation fails with a permissions error, use the local CLI instead.
+Confirm <code>node --version</code> reports v22 or later. Run <code>npm list -g tersyl-lang --depth=0</code> to confirm npm installed the package. Then run <code>npm prefix -g</code> and check that the global executable directory is on PATH. Reopen the terminal. On Windows use <code>tersyl.cmd</code>. If global installation fails with a permissions error, use the local CLI instead.
 ## type|Type or runtime errors
 An <code>E_TYPE</code> diagnostic often means a kernel mixes i32 and f64. Convert explicitly and check the result annotation. If a call traps at runtime, check array bounds, signed i32 ranges and division by zero. Compare the caller against <code>tersyl inspect</code>.
 ## package|Missing or changed package

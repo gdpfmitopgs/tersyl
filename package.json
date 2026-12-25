@@ -1,5 +1,5 @@
 {
-  "name": "tersyl",
+  "name": "tersyl-lang",
   "version": "0.1.0",
   "description": "A compact language for coding agents with direct WebAssembly kernels and a Node.js host",
   "license": "MIT",

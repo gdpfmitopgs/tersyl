@@ -1,6 +1,6 @@
 # Working in Tersyl
 
-Use Node.js 22 or later. Install the CLI with `npm install -g tersyl`, then run `tersyl --version`. For a project-local install, run `npm install --save-dev tersyl` and prefix commands with `npx`. From a source checkout, `node bin/tersyl.mjs` works without installation.
+Use Node.js 22 or later. Install the CLI with `npm install -g tersyl-lang`, then run `tersyl --version`. For a project-local install, run `npm install --save-dev tersyl-lang` and prefix commands with `npx`. From a source checkout, `node bin/tersyl.mjs` works without installation.
 
 1. Use `tersyl spec` for grammar, types and arities. Use `tersyl inspect file.tyl` to find symbols and network effects.
 2. Request `tersyl context file.tyl symbol` for a single function with its direct callers and dependencies. Context requires a valid program.

@@ -1,6 +1,6 @@
 # Tersyl
 
-[Website](https://gdpfmitopgs.github.io/tersyl/) · [npm package](https://www.npmjs.com/package/tersyl) · [Installation guide](https://gdpfmitopgs.github.io/tersyl/install.html) · [Playground](https://gdpfmitopgs.github.io/tersyl/#playground)
+[Website](https://gdpfmitopgs.github.io/tersyl/) · [npm package](https://www.npmjs.com/package/tersyl-lang) · [Installation guide](https://gdpfmitopgs.github.io/tersyl/install.html) · [Playground](https://gdpfmitopgs.github.io/tersyl/#playground)
 
 **A compact programming language for coding agents.** Write a numeric kernel in one expression, compile it to WebAssembly, and call it from a JSON service.
 
@@ -21,7 +21,7 @@ The first line becomes a bounds-checked loop with a floating-point accumulator. 
 Use Node.js 22 or later with npm. You can run the compiler from any directory after installation.
 
 ```sh
-npm install -g tersyl
+npm install -g tersyl-lang
 tersyl --version
 ```
 
@@ -39,14 +39,14 @@ tersyl run hello.tyl
 
 The program prints `285`. On Windows, use `npm.cmd` and `tersyl.cmd` if PowerShell blocks script launchers.
 
-For a project-local CLI, use `npm install --save-dev tersyl` and `npx tersyl run hello.tyl`. To update a global installation, run `npm install -g tersyl@latest`. Remove it with `npm uninstall -g tersyl`.
+For a project-local CLI, use `npm install --save-dev tersyl-lang` and `npx tersyl run hello.tyl`. To update a global installation, run `npm install -g tersyl-lang@latest`. Remove it with `npm uninstall -g tersyl-lang`.
 
 ## Use Tersyl from Node.js
 
-Run `npm install tersyl` in your project. Save the following as `example.mjs` and run `node example.mjs`.
+Run `npm install tersyl-lang` in your project. Save the following as `example.mjs` and run `node example.mjs`.
 
 ```js
-import { compile, instantiate } from 'tersyl'
+import { compile, instantiate } from 'tersyl-lang'
 const app = await instantiate(compile('@squares(n)=sum(i:n,i*i)'))
 console.log(app.squares(10)) // 285
 ```
