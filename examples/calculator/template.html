@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tersyl Calculator</title>
+<style>
+/* FONT */
+*{box-sizing:border-box}
+:root{color-scheme:light;font-family:Figtree,Arial,sans-serif;color:#202021}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;
+background:radial-gradient(circle,#5a52431c .85px,transparent 1.1px) 0 0/18px 18px,linear-gradient(127deg,#f0efe9,#deddd6)}
+button{font:inherit;cursor:pointer;touch-action:manipulation;border:0;color:inherit;padding:0;background:none;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #f99152;outline-offset:3px}
+svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:23px;height:23px}
+main{width:min(396px,calc(100vw - 28px));margin:25px 0 37px;--pad:clamp(16px,5vw,25px);--gap:clamp(9px,2.7vw,13px);
+background:linear-gradient(119deg,#383b3d,#292b2d 57%,#252629);padding:14px var(--pad) var(--pad);border-radius:30px;color:#f3f2e8;border:1px solid #232425;
+box-shadow:inset 0 2px 2px #ffffff45,inset 1px 0 2px #fff3,inset -1px -2px 2px #0007,0 3px 0 #1d1f21,0 7px 0 #18191b,0 10px 0 #131416,0 15px 10px #221c1540,8px 35px 55px -13px #221b1059;position:relative}
+header,.brand,.controls,.screen-top,.paperhead,.bottom{display:flex;align-items:center;justify-content:space-between}
+header{height:45px;margin-bottom:13px}
+.brand{gap:9px;font-weight:680;font-size:1.37rem;letter-spacing:-.04em;margin:0}
+.brand svg{stroke:none;fill:#ff652b;width:25px;height:25px}
+.controls{gap:5px}
+.controls button{width:37px;height:37px;border-radius:50%;color:#e2e1d9}
+.controls button:hover{background:#ffffff14}
+.controls button svg{width:21px}
+.screen{background:linear-gradient(160deg,#bac4ad,#ced4bc);border-radius:12px;box-shadow:0 1px 1px #fff4,inset 0 4px 10px #30392b45;border:5px solid #161819;color:#212c24;overflow:hidden;padding:9px 14px 12px}
+.screen-top{height:31px;gap:10px}
+#copy{width:29px;height:27px;flex:none;border-radius:5px}
+#copy:hover{background:#20322113}
+#copy:focus-visible{outline-color:#22332b}
+#copy svg{width:17px}
+#expression{white-space:nowrap;overflow-x:auto;scrollbar-width:none;color:#3a493d;font-size:1rem;line-height:1.55;font-weight:550;text-align:right;font-variant-numeric:tabular-nums;min-width:0}
+#digits{aspect-ratio:6/1;margin:7px 0 3px}
+#digits svg{width:100%;height:100%;stroke:none;fill:currentColor}
+#output{font-weight:560;letter-spacing:-.035em;display:flex;justify-content:flex-end;align-items:center}
+#output:not(.sr){height:clamp(40px,12vw,53px);font-size:clamp(1.1rem,5.45vw,1.43rem);margin:7px 0 3px}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+[hidden]{display:none!important}
+#keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(var(--gap) + 3px) var(--gap);margin:26px 0 0}
+.key{min-width:0;height:clamp(46px,min(16vw,8.7svh),63px);border-radius:12px;background:linear-gradient(#f9f8f1,#e3e2db);color:#252726;box-shadow:0 4px #9e9e98,0 6px 0 1px #121315,0 8px 8px #0005,inset 0 2px 2px #fffd,inset 0 -2px 2px #0001;font-size:1.65rem;font-weight:570;user-select:none;transition:filter .11s,transform .07s}
+.key.util,.key.op{background:linear-gradient(#616467,#515456);color:#fff;box-shadow:0 4px #36393b,0 6px 0 1px #121315,0 8px 8px #0006,inset 0 2px 2px #ffffff38,inset 0 -2px 2px #0003}
+.key.util{font-size:1.33rem}
+.key[data-key="clear"]{color:#ffccb2;font-weight:650}
+.key.op{font-size:1.94rem;font-weight:470}
+.key.op.active{background:#ffe0cd;color:#9f2e00}
+.key.eq{background:linear-gradient(#ff7d43,#fa5918);color:#221c18;font-size:1.95rem;box-shadow:0 4px #b33c0b,0 6px 0 1px #121315,0 8px 8px #0005,inset 0 2px 2px #ffffff56,inset 0 -2px 2px #0001}
+.key:hover{filter:brightness(1.06)}
+.key:active,.key.pressed{filter:brightness(.94);transform:translateY(4px);box-shadow:0 2px 0 1px #121315,inset 0 2px 2px #0003}
+.bottom{margin:25px 1px -3px;color:#c4c5c2;font-size:.84rem;font-weight:460;letter-spacing:.025em}
+.ribs{height:12px;width:66px;background:repeating-linear-gradient(90deg,#151619 0 2px,#ffffff25 2px 3px,transparent 3px 7px)}
+#panel{position:absolute;inset:0;z-index:3;background:#2b2e30;border-radius:30px;padding:var(--pad);display:flex;flex-direction:column}
+.paperhead{padding-bottom:14px;border-bottom:1px solid #ffffff26}
+h2{margin:0;font-size:1.3rem}
+#close{width:35px;height:35px}
+#items{overflow:auto;flex:1;padding:6px 0}
+#items button{display:block;width:100%;border-bottom:1px solid #ffffff23;text-align:right;padding:13px 8px;overflow-wrap:anywhere}
+#items button:hover{background:#ffffff0d}
+#items button:focus-visible{outline-offset:-3px}
+#items small{color:#cececb;font-size:.95rem}
+#items strong{display:block;font-size:1.55rem;font-weight:550;margin-top:4px}
+#items p{line-height:1.5;color:#cececb}
+#wipe{padding:12px;background:#404346;border-radius:10px;font-weight:560;margin-top:16px}
+#notice{position:absolute;bottom:1px;left:50%;transform:translate(-50%,135%);white-space:nowrap;color:#343531;font-size:.92rem}
+@media(max-height:650px){main{margin:12px 0 24px;--pad:16px;--gap:9px;padding-top:7px}header{margin-bottom:6px}.bottom{margin-top:17px}#keys{margin-top:18px}.screen{padding-block:4px}}
+@media(prefers-reduced-motion:reduce){.key{transition:none}}
+</style>
+</head>
+<body>
+<main aria-label="Tersyl Calculator">
+<div id="face">
+<header>
+<h1 class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M1 3h38v8H1zm5 11h28v7H6zm9 10h10v13H15z"/></svg>Tersyl<span class="sr"> Calculator</span></h1>
+<div class="controls">
+<button id="history" aria-label="History" title="History (H)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8M12 7v5l3 2"/></svg></button>
+</div>
+</header>
+<section class="screen" aria-label="Display">
+<div class="screen-top"><button id="copy" aria-label="Copy result" title="Copy result"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-1-2-1H5Q3 3 3 5v9q0 2 2 2"/></svg></button><div id="expression"></div></div>
+<div id="digits" aria-hidden="true"></div><output id="output" class="sr" aria-live="polite">0</output>
+</section>
+<div id="keys">
+<button class="key util" data-key="clear" aria-label="All clear" title="All clear (Esc)">AC</button>
+<button class="key util" data-key="sign" aria-label="Change sign" title="Change sign (F9)">±</button>
+<button class="key util" data-key="%" aria-label="Percent">%</button>
+<button class="key op" data-key="/" aria-label="Divide">÷</button>
+<button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button>
+<button class="key op" data-key="*" aria-label="Multiply">×</button>
+<button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key" data-key="6">6</button>
+<button class="key op" data-key="-" aria-label="Subtract">−</button>
+<button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button>
+<button class="key op" data-key="+" aria-label="Add">+</button>
+<button class="key" data-key="0">0</button><button class="key" data-key=".">.</button>
+<button class="key" data-key="back" aria-label="Backspace" title="Backspace"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5H9l-7 7 7 7h11q2 0 2-2V7q0-2-2-2Zm-9 4 6 6m0-6-6 6"/></svg></button>
+<button class="key eq ts-button" data-key="=" aria-label="Equals">=</button>
+</div>
+<div class="bottom"><span>Calculator</span><span class="ribs" aria-hidden="true"></span></div>
+</div>
+<section id="panel" aria-label="Calculation history" hidden>
+<div class="paperhead"><h2>History</h2><button id="close" aria-label="Close history"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+<div id="items"></div><button id="wipe">Clear history</button>
+</section>
+<div id="notice" role="status"></div>
+</main>
+<script>
+/* SCRIPT */
+</script>
+</body>
+</html>

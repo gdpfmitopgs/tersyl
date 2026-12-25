@@ -166,4 +166,31 @@ nav{display:none}nav.open{display:grid;position:absolute;inset:100% 0 auto;backg
 @media(max-width:520px){
 .file{display:none}.actions{width:100%;justify-content:space-between}.choose{margin-right:auto}#lines,#editor,#paint{font-size:.81rem}#lines{margin-right:11px;width:24px}.surface{margin-right:6px}.button{padding-inline:12px;font-size:.855rem}.buttons{flex-wrap:wrap}
 }
+.under-editor,.demo-link{display:flex;align-items:center;gap:9px}
+.under-editor{justify-content:space-between;flex-wrap:wrap;margin-top:16px}
+.under-editor .note{margin:0}
+.demo-link{font-size:.91rem;color:var(--rust);font-weight:580}
+.demo-link:hover{text-decoration:underline}
+.calc-page{display:grid;grid-template-columns:minmax(360px,.89fr) minmax(0,1fr);grid-template-areas:"app intro" "app code";column-gap:5%;row-gap:24px;align-items:center;margin:48px auto}
+#calculator{grid-area:app;width:100%;height:640px;border:none;border-radius:16px;display:block;background:#eae9e2}
+.calc-intro{grid-area:intro;align-self:end}
+.calc-intro .label{color:var(--rust)}
+.calc-intro h1{font-size:clamp(2.7rem,4.4vw,4rem);margin:8px 0 14px}
+.calc-intro p{font-size:1.08rem;max-width:51ch;text-wrap:pretty}
+.calc-code{grid-area:code;align-self:start;min-width:0}
+.calc-code pre{max-height:335px;scrollbar-color:#65676c #18191d;scrollbar-width:thin;font-size:.875rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.calc-code .buttons{margin-top:20px;flex-wrap:wrap}
+.calc-code .button{font-size:.925rem;height:45px;padding-inline:16px}
+.calc-tips{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:5%;padding:42px 0 56px}
+.calc-tips h2{font-size:1.45rem;letter-spacing:-.03em;margin-bottom:14px}
+@media(max-width:950px){
+  .calc-page{grid-template-columns:1fr;grid-template-areas:"intro" "app" "code";max-width:590px;margin:30px auto}
+  .calc-tips{max-width:590px;grid-template-columns:1fr;gap:28px}
+  .calc-intro p{font-size:1rem}
+}
+@media(max-width:500px){
+  .calc-code .button{width:100%}
+  #calculator{height:600px}
+  .calc-page{row-gap:18px}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}

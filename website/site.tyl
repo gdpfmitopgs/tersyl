@@ -6,7 +6,7 @@ copy()="<button class='copy' type='button' aria-label='Copy code' title='Copy co
 block(label,source)="<div class='snippet'><div class='bar'>"+label+copy()+"</div><pre><code>"+source+"</code></pre></div>"
 header(){
   brand="<a class='brand' href='index.html'><img width='32' height='32' src='mark.svg' alt=''>Tersyl</a>"
-  links=link("install.html","Docs")+link("index.html#playground","Playground")+link("index.html#benchmarks","Benchmarks")
+  links=link("install.html","Docs")+link("index.html#playground","Playground")+link("calculator.html","Examples")+link("index.html#benchmarks","Benchmarks")
   search="<button class='search' aria-label='Search documentation'>"+icon("search")+"<span>Search docs</span><kbd>/</kbd></button>"
   git="<a href='"+repo()+"' class='github' aria-label='Tersyl on GitHub'>"+icon("github")+"<span>GitHub</span></a>"
   menu="<button id='menu' aria-controls='nav' aria-expanded='false' aria-label='Menu'>"+icon("menu")+"</button>"
@@ -61,7 +61,21 @@ playground(examples){
   buttons="<div class='actions'>"+choose+"<button id='reset' title='Reset example' aria-label='Reset example'>"+icon("reset")+"</button>"+copy()+"<button id='run'>"+icon("play")+"Run</button></div>"
   source="<div class='source'><div id='lines' aria-hidden='true'></div><div class='surface'><pre id='paint' aria-hidden='true'></pre><textarea id='editor' aria-label='Tersyl source code' wrap='off' spellcheck='false' autocapitalize='off' autocomplete='off'>"+examples[0].escaped+"</textarea></div></div>"
   output="<div class='output'><div class='outlabel'>"+icon("terminal")+"Output</div><pre id='result' aria-live='polite'>Compiling…</pre><div id='status'></div></div>"
-  "<section id='playground' aria-label='Live Tersyl playground'><div class='bar'>"+file+buttons+"</div><div class='panes'>"+source+output+"</div></section><div class='note'>"+icon("info")+"Runs locally in your browser. Packages and network calls require the CLI.</div>"
+  note="<div class='note'>"+icon("info")+"Runs locally in your browser. Packages and network calls require the CLI.</div>"
+  demo="<a class='demo-link' href='calculator.html'>"+icon("kernel")+"Try the calculator</a>"
+  "<section id='playground' aria-label='Live Tersyl playground'><div class='bar'>"+file+buttons+"</div><div class='panes'>"+source+output+"</div></section><div class='under-editor'>"+note+demo+"</div>"
+}
+calculator(source){
+  folder=repo()+"/tree/main/examples/calculator"
+  demo="<iframe id='calculator' title='Interactive Tersyl calculator' src='calculator-app.html' allow='clipboard-write'></iframe>"
+  title="<div class='calc-intro'><div class='label'>Live example</div><h1>Calculator</h1><p>Try <strong>12 + 3 × 4</strong> with the keys or your keyboard. Multiplication comes first, so the result is 24.</p></div>"
+  github="<a class='button primary' href='"+folder+"'>View source on GitHub "+icon("github")+"</a>"
+  offline="<a class='button secondary' href='calculator-app.html' download='Tersyl-Calculator.html'>Download offline app</a>"
+  actions="<div class='buttons'>"+github+offline+"</div>"
+  code="<section class='calc-code' id='source'>"+block("calculator.tyl",source)+actions+"</section>"
+  tips="<div><h2>Using the calculator</h2><p>Press Enter to calculate, Backspace to edit or Esc to clear. Use H to open history and select a previous result to reuse it. History lasts until you reload.</p></div>"
+  how="<div><h2>How it works</h2><p>Tersyl compiles the arithmetic to WebAssembly. JavaScript connects the keypad, display and history. The downloadable HTML file includes everything it needs to run offline.</p></div>"
+  header()+"<main class='wrap' id='main'><div class='calc-page'>"+title+demo+code+"</div><div class='calc-tips'>"+tips+how+"</div></main>"+footer()
 }
 features(){
   points=[["kernel","Numeric kernels","Prefix a function with <code>@</code> to compile it to WebAssembly. Keep JSON, strings and HTTP in ordinary host functions.","language"],["braces","Agent tooling","Ask for one function, its callers and its dependencies. Get structured errors with line and column numbers.","agents"],["box","Pinned packages","Install a source file, commit the lockfile and restore the same dependency by its SHA-256 digest.","packages"]]

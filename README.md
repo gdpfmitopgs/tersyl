@@ -16,6 +16,10 @@ The first line becomes a bounds-checked loop with a floating-point accumulator. 
 
 [Language reference](https://gdpfmitopgs.github.io/tersyl/language.html) · [Agent guide](https://gdpfmitopgs.github.io/tersyl/agents.html) · [Measurements](https://gdpfmitopgs.github.io/tersyl/performance.html) · [Contribute](https://github.com/gdpfmitopgs/tersyl/blob/main/CONTRIBUTING.md)
 
+## Try a complete app
+
+[Open the calculator](https://gdpfmitopgs.github.io/tersyl/calculator.html) to try the keypad and read the Tersyl code beside it. The example compiles arithmetic to WebAssembly and uses JavaScript for the display and history. [Browse all source files and build instructions](https://github.com/gdpfmitopgs/tersyl/tree/main/examples/calculator).
+
 ## Install from npm
 
 Use Node.js 22 or later with npm. You can run the compiler from any directory after installation.

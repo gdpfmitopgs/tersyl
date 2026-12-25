@@ -46,7 +46,15 @@ dialog.onkeydown=e=>{
     ;(hits.children[next]||search).focus()
   }
 }
+const calculator=$('#calculator')
 document.addEventListener('keydown',e=>{
+  if(calculator && !dialog.open && e.target===document.body && !e.altKey && !e.metaKey && !e.ctrlKey &&
+    (/^[0-9.,+*/%xXhHcC=-]$/.test(e.key)||['Enter','Backspace','Delete','F9'].includes(e.key))){
+    e.preventDefault()
+    calculator.focus()
+    calculator.contentDocument.dispatchEvent(new KeyboardEvent('keydown',{key:e.key}))
+    return
+  }
   if(e.key==='Escape')toggleMenu(false)
   if((e.key==='/'&&!['INPUT','TEXTAREA'].includes(e.target.tagName))||((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k')){
     e.preventDefault();showSearch()
@@ -76,6 +84,20 @@ document.querySelectorAll('.copy').forEach(button=>button.onclick=async()=>{
   use.setAttribute('href','#ico-done')
   setTimeout(()=>use.setAttribute('href','#ico-copy'),1300)
 })
+function highlight(paint,code){
+  let last=0
+  paint.replaceChildren()
+  for(const match of code.matchAll(/#[^\n]*|"(?:[^"\\]|\\.)*"|@[a-zA-Z_]\w*|\b(?:for|if|else|while|return|true|false|null)\b|\b\w+(?=\()|\b\d+(?:\.\d+)?\b|:[ivdf]\b/g)){
+    const t=match[0],s=document.createElement('span')
+    s.className=t.startsWith('#')?'comment':t.startsWith('"')?'string':t.startsWith('@')?'kernel':/^[\d:]/.test(t)?'number':code[match.index+t.length]==='('?'fn':'kw'
+    s.textContent=t
+    paint.append(code.slice(last,match.index),s)
+    last=match.index+t.length
+  }
+  paint.append(code.slice(last))
+}
+const source=$('.calc-code code')
+if(source)highlight(source,source.textContent)
 const editor=$('#editor')
 if(editor)setupEditor()
 function setupEditor(){
@@ -88,16 +110,7 @@ function setupEditor(){
   }
   function redraw(){
     const code=editor.value
-    let last=0
-    paint.replaceChildren()
-    for(const match of code.matchAll(/#[^\n]*|"(?:[^"\\]|\\.)*"|@[a-zA-Z_]\w*|\b(?:for|if|else|while|return|true|false|null)\b|\b\w+(?=\()|\b\d+(?:\.\d+)?\b|:[ivdf]\b/g)){
-      const t=match[0],s=document.createElement('span')
-      s.className=t.startsWith('#')?'comment':t.startsWith('"')?'string':t.startsWith('@')?'kernel':/^[\d:]/.test(t)?'number':code[match.index+t.length]==='('?'fn':'kw'
-      s.textContent=t
-      paint.append(code.slice(last,match.index),s)
-      last=match.index+t.length
-    }
-    paint.append(code.slice(last),'\n')
+    highlight(paint,code+'\n')
     lines.textContent=code.split('\n').map((_,i)=>i+1).join('\n')
     align()
   }

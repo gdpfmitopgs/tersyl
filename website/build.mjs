@@ -13,6 +13,14 @@ mkdirSync('dist',{recursive:true})
 cpSync('static','dist',{recursive:true})
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const site=await instantiate(compile(text('site.tyl'),{file:'site.tyl'}))
+// Compile the same source shown on the calculator page into its offline app.
+const calcFile=name=>text(join(root,'examples','calculator',name))
+const calculator=calcFile('calculator.tyl')
+const binary=compile(calculator,{file:'calculator.tyl'}).bytes
+const script=calcFile('app.js').replace('WASM_BYTES',Buffer.from(binary).toString('base64'))
+const font='/*\n'+calcFile('OFL.txt')+'\n*/\n'+calcFile('font.css')
+out('calculator-app.html',calcFile('template.html')
+  .replace('/* FONT */',()=>font).replace('/* SCRIPT */',()=>script))
 const examples=[
   ['Dot product','@dot(a:v,b:v)=sum(i:len(a),a[i]*b[i])\n\nmain(){\n  print(dot([1,2,3],[4,5,6]))\n}',32],
   ['Fibonacci','@fib(n){\n  a=0; b=1\n  for n { t=a+b; a=b; b=t }\n  a\n}\nmain()=print(fib(20))',6765],
@@ -47,19 +55,24 @@ const pages=text('guide.txt').trim().split(/^PAGE /m).filter(Boolean).map(raw=>{
   return {id,title,group,lead,parts}
 })
 const search=pages.flatMap(p=>p.parts.map(s=>({name:p.title,title:s.title,href:p.id+'.html#'+s.id,keywords:s.items.map(i=>i.text.replace(/<[^>]*>/g,' ')).join(' ')})))
+search.push({name:'Examples',title:'Calculator',href:'calculator.html',keywords:'live demo arithmetic calculator.tyl source code offline download percentages'})
 const icons=text('icons.svg').replaceAll('symbol id="','symbol id="ico-')
 const dialog='<dialog id="find"><form method="dialog"><input aria-label="Search documentation" placeholder="Search documentation…" autocomplete="off"><button aria-label="Close search">Esc</button></form><div id="hits"></div></dialog><div id="toast" role="status"></div>'
-for(let i=-1;i<pages.length;i++) {
-  const p=pages[i]
-  const title=p?p.title+' · Tersyl Docs':'Tersyl — A compact language for AI agents'
-  const description=p?p.lead:'Learn Tersyl, run a WebAssembly example in your browser, and install the open-source compiler for Node.js.'
-  const body=site.render(pages,i,examples).replaceAll("use href='#","use href='#ico-")
-  out((p?.id??'index')+'.html',`<!doctype html>
+function page(filename,title,description,markup) {
+  const body=markup.replaceAll("use href='#","use href='#ico-")
+  out(filename+'.html',`<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title>
 <meta name="description" content="${escape(description)}"><link rel="icon" href="mark.svg">
 <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css"><script defer src="data.js"></script><script defer src="site.js"></script></head>
 <body>${icons}<a class="skip" href="#main">Skip to content</a>${body}${dialog}</body></html>`)
+}
+page('calculator','Calculator · Tersyl Examples','Use the Tersyl calculator, read its source code or download the offline app.',site.calculator(escape(calculator)))
+for(let i=-1;i<pages.length;i++) {
+  const p=pages[i]
+  const title=p?p.title+' · Tersyl Docs':'Tersyl — A compact language for AI agents'
+  const description=p?p.lead:'Learn Tersyl, run a WebAssembly example in your browser, and install the open-source compiler for Node.js.'
+  page(p?.id??'index',title,description,site.render(pages,i,examples))
 }
 out('layers.svg',text('layers.svg').replace('<!--plates-->',site.sculpture()))
 out('data.js','const examples='+JSON.stringify(examples)+', docsIndex='+JSON.stringify(search)+';')
@@ -76,4 +89,4 @@ const runtime=source('runtime')
 const bridge='function makeRuntime(print){const args=[];const littleEndian=new Uint8Array(new Uint16Array([1]).buffer)[0]===1;'+
   slice(runtime,'function i32','function options').replace('kernel,count,serve,print','kernel,count,print').replace(/    get:.*\n/,'')
 out('worker.js',["'use strict';",compiled,host,bridge,text('worker-tail.js')].join('\n'))
-console.log('Built homepage, '+pages.length+' guides, '+search.length+' sections and '+examples.length+' verified examples.')
+console.log('Built homepage, calculator, '+pages.length+' guides, '+search.length+' search entries and '+examples.length+' verified playground examples.')
