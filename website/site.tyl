@@ -48,7 +48,8 @@ hero(){
   version="<a class='version' href='"+repo()+"/tree/v0.1.0'>v0.1.0</a>"
   first="<a class='button primary' href='install.html'>Get started "+icon("book")+"</a>"
   second="<a class='button secondary' href='#playground'>"+icon("play")+"Try playground</a>"
-  intro="<div class='intro'><div class='title'><h1>Tersyl</h1>"+version+"</div><p>A compact programming language for AI agents. Write fewer tokens and compile numeric code directly to WebAssembly.</p><div class='buttons'>"+first+second+"</div></div>"
+  install="<div class='install-line'><span aria-hidden='true'>$</span><code>npm install -g tersyl</code>"+copy()+"</div>"
+  intro="<div class='intro'><div class='title'><h1>Tersyl</h1>"+version+"</div><p>A compact programming language for AI agents. Write fewer tokens and compile numeric code directly to WebAssembly.</p><div class='buttons'>"+first+second+"</div>"+install+"</div>"
   art="<div class='art' aria-hidden='true'><i></i><i></i><i></i><i></i><img src='layers.svg' alt=''></div>"
   "<section class='hero'>"+intro+art+"</section>"
 }
@@ -83,7 +84,7 @@ bench(){
   "<section id='benchmarks'>"+text+"<div class='chart'>"+chart+"</div></section>"
 }
 home(examples){
-  setup="<section class='start'><div><h2>Run Tersyl locally</h2><p>Use Node.js 22 or later and Git. The compiler has no runtime dependencies.</p>"+link("install.html","Read the installation guide")+"</div>"+block("Terminal","git clone "+repo()+".git\ncd tersyl\nnpm run demo")+"</section>"
+  setup="<section class='start'><div><h2>Install Tersyl</h2><p>Use Node.js 22 or later with npm. The "+link("https://www.npmjs.com/package/tersyl","tersyl package")+" has no runtime dependencies.</p>"+link("install.html","Read the installation guide")+"</div>"+block("Terminal","npm install -g tersyl\ntersyl --version")+"</section>"
   "<main class='wrap' id='main'>"+hero()+playground(examples)+features()+bench()+setup+"</main>"
 }
 

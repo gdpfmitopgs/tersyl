@@ -1,6 +1,6 @@
 # Tersyl
 
-[Website](https://gdpfmitopgs.github.io/tersyl/) · [Install Tersyl](https://gdpfmitopgs.github.io/tersyl/install.html) · [Run the playground](https://gdpfmitopgs.github.io/tersyl/#playground)
+[Website](https://gdpfmitopgs.github.io/tersyl/) · [npm package](https://www.npmjs.com/package/tersyl) · [Installation guide](https://gdpfmitopgs.github.io/tersyl/install.html) · [Playground](https://gdpfmitopgs.github.io/tersyl/#playground)
 
 **A compact programming language for coding agents.** Write a numeric kernel in one expression, compile it to WebAssembly, and call it from a JSON service.
 
@@ -14,20 +14,57 @@ The first line becomes a bounds-checked loop with a floating-point accumulator. 
 
 **0.1.0 · Experimental · MIT · Node.js 22+ · Zero runtime dependencies**
 
-[Language reference](docs/language.md) · [Agent guide](AGENTS.md) · [Measurements](bench/README.md) · [Contribute](CONTRIBUTING.md)
+[Language reference](https://gdpfmitopgs.github.io/tersyl/language.html) · [Agent guide](https://gdpfmitopgs.github.io/tersyl/agents.html) · [Measurements](https://gdpfmitopgs.github.io/tersyl/performance.html) · [Contribute](https://github.com/gdpfmitopgs/tersyl/blob/main/CONTRIBUTING.md)
 
-## Run in 30 seconds
+## Install from npm
 
-Try the [browser playground](https://gdpfmitopgs.github.io/tersyl/#playground) without installing anything. Tersyl itself [renders the website](website/site.tyl).
-
-From this directory, run the demo and the test suite.
+Use Node.js 22 or later with npm. You can run the compiler from any directory after installation.
 
 ```sh
+npm install -g tersyl
+tersyl --version
+```
+
+Save this program as `hello.tyl`.
+
+```text
+@squares(n)=sum(i:n,i*i)
+main()=print(squares(10))
+```
+
+```sh
+tersyl check hello.tyl --json
+tersyl run hello.tyl
+```
+
+The program prints `285`. On Windows, use `npm.cmd` and `tersyl.cmd` if PowerShell blocks script launchers.
+
+For a project-local CLI, use `npm install --save-dev tersyl` and `npx tersyl run hello.tyl`. To update a global installation, run `npm install -g tersyl@latest`. Remove it with `npm uninstall -g tersyl`.
+
+## Use Tersyl from Node.js
+
+Run `npm install tersyl` in your project. Save the following as `example.mjs` and run `node example.mjs`.
+
+```js
+import { compile, instantiate } from 'tersyl'
+const app = await instantiate(compile('@squares(n)=sum(i:n,i*i)'))
+console.log(app.squares(10)) // 285
+```
+
+## Run the repository examples
+
+Try the [browser playground](https://gdpfmitopgs.github.io/tersyl/#playground) without installing anything. Tersyl itself [renders the website](https://github.com/gdpfmitopgs/tersyl/blob/main/website/site.tyl).
+
+The commands below use files in the source checkout. Clone it once to get the examples, benchmarks and test suite.
+
+```sh
+git clone https://github.com/gdpfmitopgs/tersyl.git
+cd tersyl
 npm run demo
 npm test
 ```
 
-The demo prints `{"dot":32,"fib":6765}`. No installation step is required. To use the CLI directly, run `node bin/tersyl.mjs` followed by any command below. You can also install the local checkout with `npm install -g .` and use `tersyl`.
+The demo prints `{"dot":32,"fib":6765}`. Without a global install, replace `tersyl` with `node bin/tersyl.mjs` in the repository root.
 
 ```sh
 tersyl run examples/primes.tyl -- 100000
@@ -80,7 +117,7 @@ main(){
 
 ## Install a package
 
-A 0.1 package is one self-contained `.tyl` source file. Try the included [vector library](examples/stats.tyl) from the examples directory.
+A 0.1 package is one self-contained `.tyl` source file. Try the included [vector library](https://github.com/gdpfmitopgs/tersyl/blob/main/examples/stats.tyl) from the examples directory.
 
 ```sh
 cd examples
@@ -94,28 +131,28 @@ The program imports `stats` and prints `5`. Run `add` in the same directory as y
 
 ## Try a real API
 
-Start the [server](examples/server.tyl) in one terminal.
+Start the [server](https://github.com/gdpfmitopgs/tersyl/blob/main/examples/server.tyl) in one terminal.
 
 ```sh
 tersyl run examples/server.tyl --listen
 ```
 
-Run the [client](examples/client.tyl) in another.
+Run the [client](https://github.com/gdpfmitopgs/tersyl/blob/main/examples/client.tyl) in another.
 
 ```sh
 tersyl run examples/client.tyl --allow=http://127.0.0.1:8787
 ```
 
-The client posts two vectors to `/dot` and prints `16`. Stop the server with Ctrl+C. Outbound HTTP requires an allowed origin. The server binds to loopback. Only run trusted code. Read the [security notes](SECURITY.md) before evaluating agent-generated programs.
+The client posts two vectors to `/dot` and prints `16`. Stop the server with Ctrl+C. Outbound HTTP requires an allowed origin. The server binds to loopback. Only run trusted code. Read the [security notes](https://github.com/gdpfmitopgs/tersyl/blob/main/SECURITY.md) before evaluating agent-generated programs.
 
 ## How small and how fast?
 
 On six small examples, the `o200k_base` tokenizer counted **80 Tersyl tokens**, 95 Python tokens, 106 JavaScript arrow-function tokens and 128 JavaScript function-declaration tokens. Python was shorter on the dot product.
 
-On one Windows laptop the typed-array dot product took 0.071 ms per call including copies, compared with 0.077 ms for JavaScript. Prime counting took 7.54 ms versus 7.28 ms. Results vary by machine, program and data transfer. [Reproduce the measurements](bench/README.md) and inspect the exact code.
+On one Windows laptop the typed-array dot product took 0.071 ms per call including copies, compared with 0.077 ms for JavaScript. Prime counting took 7.54 ms versus 7.28 ms. Results vary by machine, program and data transfer. [Reproduce the measurements](https://github.com/gdpfmitopgs/tersyl/blob/main/bench/README.md) and inspect the exact code.
 
 The open research question is whether an agent can complete more correct tasks per dollar and joule. Source tokens and timing are only part of that calculation. We welcome equivalent programs, counterexamples and measurements from other hardware.
 
 ## Current limits
 
-Tersyl is a prototype. It has a Node host, a small standard library, single-file packages and scalar kernel results. Integer arithmetic wraps at 32 bits. Runtime traps have limited source information. There is no process sandbox or production HTTP stack. See the [roadmap](CONTRIBUTING.md#research-roadmap) for ways to help.
+Tersyl is a prototype. It has a Node host, a small standard library, single-file packages and scalar kernel results. Integer arithmetic wraps at 32 bits. Runtime traps have limited source information. There is no process sandbox or production HTTP stack. See the [roadmap](https://github.com/gdpfmitopgs/tersyl/blob/main/CONTRIBUTING.md#research-roadmap) for ways to help.

@@ -41,6 +41,11 @@ h1,h2,h3{font-weight:640;line-height:1.08;letter-spacing:-.052em}
 .version:hover{border-color:var(--accent)}
 .hero p{font-size:clamp(1.18rem,1.6vw,1.42rem);line-height:1.5;letter-spacing:-.029em;max-width:495px;margin:22px 0 30px;color:#48494d;text-wrap:pretty}
 .buttons{gap:13px}
+.install-line{display:flex;align-items:center;gap:10px;color:var(--muted);margin-top:16px;font:1rem var(--mono);letter-spacing:0}
+.install-line span{color:var(--rust)}
+.install-line button{width:34px;height:34px;border-radius:6px}
+.install-line button:hover{background:#f1f1ef}
+.install-line .icon{width:16px}
 .button{height:50px;border-radius:8px;gap:10px;font-size:.98rem;font-weight:590;padding:0 22px;justify-content:center;transition:background .18s}
 .primary{color:#fff;background:var(--ink);flex-direction:row-reverse}
 .primary:hover{background:#37393d;color:white}

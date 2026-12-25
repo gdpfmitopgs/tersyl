@@ -3,12 +3,19 @@
   "version": "0.1.0",
   "description": "A compact language for coding agents with direct WebAssembly kernels and a Node.js host",
   "license": "MIT",
+  "homepage": "https://gdpfmitopgs.github.io/tersyl/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gdpfmitopgs/tersyl.git"
+  },
+  "bugs": {"url": "https://github.com/gdpfmitopgs/tersyl/issues"},
+  "publishConfig": {"access": "public", "registry": "https://registry.npmjs.org/"},
   "type": "module",
   "bin": {"tersyl": "./bin/tersyl.mjs"},
   "exports": "./src/index.mjs",
   "engines": {"node": ">=22"},
-  "files": ["bin", "src", "docs", "examples", "AGENTS.md"],
-  "keywords": ["language","compiler","webassembly","agents"],
+  "files": ["bin", "src", "docs", "examples", "AGENTS.md", "SECURITY.md"],
+  "keywords": ["programming-language","compiler","webassembly","wasm","ai-agents","cli"],
   "scripts": {
     "test": "node --test",
     "demo": "node bin/tersyl.mjs run examples/demo.tyl",

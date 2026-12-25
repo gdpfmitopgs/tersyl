@@ -1,54 +1,69 @@
 PAGE install|Installation|Get started
-Run Tersyl from a checkout or install the command globally. Both paths use the same open-source compiler.
+Install the Tersyl compiler and command line tools from npm on Windows, macOS or Linux.
 ## requirements|Requirements
-<ul><li><strong>Node.js 22 or later</strong> runs the compiler and the generated JavaScript host. Install it from <a href="https://nodejs.org/en/download">nodejs.org</a> with npm.</li><li><strong>Git</strong> downloads and updates the source. Use the <a href="https://git-scm.com/downloads">Git installer</a> or download the <a href="https://github.com/gdpfmitopgs/tersyl/archive/refs/tags/v0.1.0.zip">v0.1.0 ZIP</a> and extract it.</li><li>Use a terminal on Windows, macOS or Linux. No C compiler, Rust toolchain or separate WebAssembly runtime is required.</li></ul>
+Install <a href="https://nodejs.org/en/download">Node.js 22 or later</a> with npm. Check both commands in a terminal. The npm package has zero runtime dependencies. Git is optional and only needed for the source checkout below.
 
 ::Terminal
 node --version
 npm --version
-git --version
+## global|Install the CLI globally
+Install the <a href="https://www.npmjs.com/package/tersyl">tersyl package</a> once to use the command from any directory.
 
-If you downloaded a ZIP, skip the Git check and open a terminal inside the extracted folder.
-## checkout|Get the compiler
-These commands select the exact release used by this guide. If you want the latest development code, leave out <code>--branch v0.1.0</code>.
+::Terminal
+npm install -g tersyl
+
+::Verify installation
+tersyl --version
+
+This guide covers <code>0.1.0</code>. On Windows, use <code>npm.cmd</code> and <code>tersyl.cmd</code> if PowerShell blocks script launchers.
+## quickstart|Verify a program
+Save this file as <code>hello.tyl</code> in a new folder.
+
+::hello.tyl
+@squares(n)=sum(i:n,i*i)
+main()=print(squares(10))
+
+Open a terminal in that folder. The compiler checks the program before you run it.
+
+::Terminal
+tersyl check hello.tyl --json
+tersyl run hello.tyl
+
+::Expected output
+{"ok":true}
+285
+## local|Install for one project
+If you prefer to avoid global changes, install the CLI in an existing npm project. Commit your package manifest and npm lockfile to share the compiler version with your team.
+
+::Terminal
+npm install --save-dev tersyl
+npx tersyl run hello.tyl
+
+For an application that imports the compiler at runtime, use <code>npm install tersyl</code> and see <a href="api.html#library">the Node.js example</a>. The separate <code>tersyl install</code> command restores <a href="packages.html">Tersyl source packages</a> from <code>tersyl.lock</code>.
+## update|Update or uninstall
+To update the global CLI to the current npm release, run the following.
+
+::Terminal
+npm install -g tersyl@latest
+tersyl --version
+
+To remove the global command, run the command below. Your programs stay on disk.
+
+::Terminal
+npm uninstall -g tersyl
+## checkout|Optional source checkout
+Download the <a href="https://github.com/gdpfmitopgs/tersyl/archive/refs/tags/v0.1.0.zip">v0.1.0 ZIP</a> or use <a href="https://git-scm.com/downloads">Git</a> to get the examples, tests and benchmarks.
 
 ::Terminal
 git clone --branch v0.1.0 https://github.com/gdpfmitopgs/tersyl.git
 cd tersyl
 
-Run the demo from the repository root. The compiler has no third-party runtime dependencies.
+From the repository root, the following commands work even without a global installation.
 
 ::Terminal
 npm run demo
-
-::Expected output
-{"dot":32,"fib":6765}
-## global|Install the CLI globally
-From the same directory, run the following to make <code>tersyl</code> available in other projects. Keep this checkout in place because npm may link to it.
-
-::Terminal
-npm install -g .
-tersyl --version
-
-The command should print <code>0.1.0</code>. On Windows, use <code>npm.cmd</code> and <code>tersyl.cmd</code> if PowerShell blocks script launchers.
-## local|Run without installing
-To avoid global changes, stay in the checkout and replace the word <code>tersyl</code> in each command with <code>node bin/tersyl.mjs</code>. From another directory use the full path to that file.
-
-::Terminal
-node bin/tersyl.mjs run examples/demo.tyl
 node bin/tersyl.mjs check examples/demo.tyl --json
 npm test
-## update|Update or uninstall
-In a Git checkout, fetch tags and switch to the release you want. The following switches back to the release this guide covers. Commit your own edits first. Rerun the global install command if needed.
-
-::Terminal
-git fetch --tags
-git switch --detach v0.1.0
-
-To remove the global command, use the command below. The source checkout and your programs stay on disk.
-
-::Terminal
-npm uninstall -g tersyl
 
 PAGE first|Your first program
 Create a small program, check it, run it and turn it into a standalone module.
@@ -198,7 +213,20 @@ Replace the body of <code>main</code> with <code>print(get("http://127.0.0.1:878
 Pass one <code>--allow</code> per origin including its port. All paths on that origin become reachable. The client rejects redirects and times out after ten seconds. Server request bodies and client responses are limited to 1 MiB. Invalid JSON requests return 400, and handler failures return 500.
 
 This server is for loopback development. It has no authentication or TLS. Run only trusted programs. Network flags do not isolate the process.
-## embed|Use from JavaScript
+## library|Use the npm library
+Install the compiler as a dependency in your Node.js project.
+
+::Terminal
+npm install tersyl
+
+::example.mjs
+import { compile, instantiate } from 'tersyl'
+const app = await instantiate(compile('@squares(n)=sum(i:n,i*i)'))
+console.log(app.squares(10))
+
+Run <code>node example.mjs</code> to print <code>285</code>. Compile only trusted source code.
+
+## embed|Import a compiled module
 Build the server as a module, then call the numeric function without opening a port.
 
 ::Terminal
@@ -261,7 +289,7 @@ The dot product used 65,536 pairs of f64 values. With data already in WebAssembl
 PAGE help|Troubleshooting
 Check the command, file location and permissions before changing your program.
 ## path|Command not found
-Confirm <code>node --version</code> reports v22 or later. In the checkout, try <code>node bin/tersyl.mjs --version</code>. If it works, run <code>npm prefix -g</code> and check that the global executable directory is on PATH. Reopen the terminal. On Windows use <code>tersyl.cmd</code>. If global installation fails with a permissions error, use the local CLI instead.
+Confirm <code>node --version</code> reports v22 or later. Run <code>npm list -g tersyl --depth=0</code> to confirm npm installed the package. Then run <code>npm prefix -g</code> and check that the global executable directory is on PATH. Reopen the terminal. On Windows use <code>tersyl.cmd</code>. If global installation fails with a permissions error, use the local CLI instead.
 ## type|Type or runtime errors
 An <code>E_TYPE</code> diagnostic often means a kernel mixes i32 and f64. Convert explicitly and check the result annotation. If a call traps at runtime, check array bounds, signed i32 ranges and division by zero. Compare the caller against <code>tersyl inspect</code>.
 ## package|Missing or changed package

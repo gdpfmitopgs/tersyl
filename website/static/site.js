@@ -59,7 +59,7 @@ function announce(message){
   toastTimer=setTimeout(()=>toast.textContent='',2200)
 }
 document.querySelectorAll('.copy').forEach(button=>button.onclick=async()=>{
-  const value=button.closest('.snippet')?.querySelector('code').textContent??$('#editor').value
+  const value=button.closest('.snippet,.install-line')?.querySelector('code').textContent??$('#editor').value
   try{
     await navigator.clipboard.writeText(value)
   }catch{
