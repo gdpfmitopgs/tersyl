@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+<symbol id="github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .6a11.7 11.7 0 0 0-3.7 22.8c.6.1.8-.25.8-.56v-2.2c-3.27.71-3.96-1.39-3.96-1.39-.54-1.37-1.31-1.73-1.31-1.73-1.08-.73.08-.72.08-.72 1.19.09 1.82 1.23 1.82 1.23 1.05 1.8 2.76 1.28 3.43.98.1-.76.41-1.28.75-1.57-2.61-.3-5.36-1.31-5.36-5.81 0-1.28.46-2.33 1.21-3.16-.12-.3-.52-1.49.12-3.11 0 0 .99-.32 3.23 1.21a11.3 11.3 0 0 1 5.9 0c2.24-1.53 3.22-1.21 3.22-1.21.65 1.62.25 2.81.13 3.11a4.55 4.55 0 0 1 1.21 3.16c0 4.51-2.75 5.51-5.37 5.8.42.36.8 1.08.8 2.18v3.23c0 .31.21.67.81.56A11.7 11.7 0 0 0 12 .6Z"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4q0-1-2-1H5Q3 3 3 5v9q0 2 2 2"/></symbol>
+<symbol id="done" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l14-8Z"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M14 2H5v20h14V7l-5-5v6h5M8 12h8m-8 4h6"/></symbol>
+<symbol id="terminal" viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m8 0h8"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="kernel" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3M9 9h6v6H9z"/></symbol>
+<symbol id="braces" viewBox="0 0 24 24"><path d="M9 3H7q-2 0-2 3v3q0 3-3 3 3 0 3 3v3q0 3 2 3h2M15 3h2q2 0 2 3v3q0 3 3 3-3 0-3 3v3q0 3-2 3h-2"/></symbol>
+<symbol id="box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7 5l9 5"/></symbol>
+</svg>

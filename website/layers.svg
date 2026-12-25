@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="610" height="490" viewBox="0 0 610 490">
+<defs>
+ <linearGradient id="front" x2=".65" y2="1"><stop stop-color="#ff712a"/><stop offset=".48" stop-color="#ff4c08"/><stop offset="1" stop-color="#ee3800"/></linearGradient>
+ <linearGradient id="inner" x2="0" y2="1"><stop stop-color="#ed4205"/><stop offset="1" stop-color="#862603"/></linearGradient>
+ <linearGradient id="top" x2=".03" y2="1"><stop stop-color="#ffb36d"/><stop offset=".45" stop-color="#ff873f"/><stop offset="1" stop-color="#ff6c21"/></linearGradient>
+ <linearGradient id="side" x2="0" y2="1"><stop stop-color="#f4540e"/><stop offset="1" stop-color="#bf3000"/></linearGradient>
+ <linearGradient id="stem" x2=".12" y2="1"><stop stop-color="#8b1800"/><stop offset=".2" stop-color="#bd2c00"/><stop offset="1" stop-color="#e34209"/></linearGradient>
+ <pattern id="grain" width="3.25" height="3.25" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".52" fill="#7d1e00" opacity=".27"/></pattern>
+ <filter id="blur" x="-80%" y="-180%" width="260%" height="460%"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>
+<ellipse cx="298" cy="431" rx="129" ry="16" fill="#6f300b" fill-opacity=".26" filter="url(#blur)"/>
+<!--plates-->
+</svg>

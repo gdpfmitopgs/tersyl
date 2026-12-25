@@ -1,0 +1,120 @@
+# Tersyl builds every page and projects the layered T in the masthead.
+repo()="https://github.com/gdpfmitopgs/tersyl"
+link(url,text)="<a href='"+url+"'>"+text+"</a>"
+icon(name)="<svg class='icon' aria-hidden='true'><use href='#"+name+"'/></svg>"
+copy()="<button class='copy' type='button' aria-label='Copy code' title='Copy code'>"+icon("copy")+"</button>"
+block(label,source)="<div class='snippet'><div class='bar'>"+label+copy()+"</div><pre><code>"+source+"</code></pre></div>"
+header(){
+  brand="<a class='brand' href='index.html'><img width='32' height='32' src='mark.svg' alt=''>Tersyl</a>"
+  links=link("install.html","Docs")+link("index.html#playground","Playground")+link("index.html#benchmarks","Benchmarks")
+  search="<button class='search' aria-label='Search documentation'>"+icon("search")+"<span>Search docs</span><kbd>/</kbd></button>"
+  git="<a href='"+repo()+"' class='github' aria-label='Tersyl on GitHub'>"+icon("github")+"<span>GitHub</span></a>"
+  menu="<button id='menu' aria-controls='nav' aria-expanded='false' aria-label='Menu'>"+icon("menu")+"</button>"
+  "<header><div class='wrap nav'>"+brand+"<nav id='nav'>"+links+"</nav><div class='tools'>"+search+git+menu+"</div></div></header>"
+}
+footer(){
+  links=link("install.html","Documentation")+link(repo()+"/blob/main/LICENSE","MIT License")+link(repo(),"GitHub")
+  "<footer><div class='wrap'><strong>Built with "+link(repo()+"/tree/main/website","Tersyl")+"</strong><div>"+links+"</div></div></footer>"
+}
+
+# Axonometric projection. A plate has a front face and three visible sides.
+@px(x,z)=61+x+z*12
+@py(x,y,z)=110+y+x/4-z*8
+pt(x,y,z)=str(px(x,z))+","+str(py(x,y,z))
+face(z){
+  pts=[[0,0],[332,0],[332,90],[224,90],[224,292],[108,292],[108,90],[0,90]]
+  s=""
+  for i:len(pts){s+=pt(pts[i][0],pts[i][1],z)+" "}
+  s
+}
+edge(x,y,u,v,z,paint){
+  points=pt(x,y,z)+" "+pt(u,v,z)+" "+pt(u,v,z+1)+" "+pt(x,y,z+1)
+  "<polygon points='"+points+"' fill='url(#"+paint+")'/>"
+}
+sculpture(){
+  s=""
+  for i:12{
+    z=11-i
+    s+="<g stroke-linejoin='round' stroke-width='0.8' stroke='#ab3208'>"
+    s+=edge(0,0,332,0,z,"top")
+    s+=edge(332,0,332,90,z,"side")
+    s+=edge(224,90,224,292,z,"stem")
+    s+="<polygon points='"+face(z)+"' fill='url(#"+(z==0?"front":"inner")+")'/>"
+    s+="<path fill='none' stroke='#ffbc85' stroke-width='1.45' d='M"+pt(0,0,z)+" L"+pt(332,0,z)+" L"+pt(332,90,z)+" M"+pt(224,90,z)+" L"+pt(224,292,z)+"'/></g>"
+  }
+  s+"<polygon points='"+face(0)+"' fill='url(#grain)'/>"
+}
+hero(){
+  version="<a class='version' href='"+repo()+"/tree/v0.1.0'>v0.1.0</a>"
+  first="<a class='button primary' href='install.html'>Get started "+icon("book")+"</a>"
+  second="<a class='button secondary' href='#playground'>"+icon("play")+"Try playground</a>"
+  intro="<div class='intro'><div class='title'><h1>Tersyl</h1>"+version+"</div><p>A compact programming language for AI agents. Write fewer tokens and compile numeric code directly to WebAssembly.</p><div class='buttons'>"+first+second+"</div></div>"
+  art="<div class='art' aria-hidden='true'><i></i><i></i><i></i><i></i><img src='layers.svg' alt=''></div>"
+  "<section class='hero'>"+intro+art+"</section>"
+}
+playground(examples){
+  opts=""
+  for i:len(examples){ opts+="<option value='"+i+"'>"+examples[i].title+"</option>" }
+  choose="<label class='choose'><select id='example' aria-label='Choose example'>"+opts+"</select>"+icon("down")+"</label>"
+  file="<span class='file'>"+icon("file")+"main.tyl</span>"
+  buttons="<div class='actions'>"+choose+"<button id='reset' title='Reset example' aria-label='Reset example'>"+icon("reset")+"</button>"+copy()+"<button id='run'>"+icon("play")+"Run</button></div>"
+  source="<div class='source'><div id='lines' aria-hidden='true'></div><div class='surface'><pre id='paint' aria-hidden='true'></pre><textarea id='editor' aria-label='Tersyl source code' wrap='off' spellcheck='false' autocapitalize='off' autocomplete='off'>"+examples[0].escaped+"</textarea></div></div>"
+  output="<div class='output'><div class='outlabel'>"+icon("terminal")+"Output</div><pre id='result' aria-live='polite'>Compiling…</pre><div id='status'></div></div>"
+  "<section id='playground' aria-label='Live Tersyl playground'><div class='bar'>"+file+buttons+"</div><div class='panes'>"+source+output+"</div></section><div class='note'>"+icon("info")+"Runs locally in your browser. Packages and network calls require the CLI.</div>"
+}
+features(){
+  points=[["kernel","Numeric kernels","Prefix a function with <code>@</code> to compile it to WebAssembly. Keep JSON, strings and HTTP in ordinary host functions.","language"],["braces","Agent tooling","Ask for one function, its callers and its dependencies. Get structured errors with line and column numbers.","agents"],["box","Pinned packages","Install a source file, commit the lockfile and restore the same dependency by its SHA-256 digest.","packages"]]
+  s=""
+  for i:len(points){
+    a=points[i]
+    s+="<article>"+icon(a[0])+"<h3>"+link(a[3]+".html",a[1])+"</h3><p>"+a[2]+"</p></article>"
+  }
+  "<section class='features'>"+s+"</section>"
+}
+@barWidth(n)=n*100/128
+bench(){
+  names=["Tersyl","Python","JavaScript · arrow","JavaScript · function"]
+  totals=[80,95,106,128]
+  chart=""
+  for i:4{
+    chart+="<div class='stat'><span>"+names[i]+"</span><div><b style='width:"+str(barWidth(totals[i]))+"%'></b></div><strong>"+str(totals[i])+"</strong></div>"
+  }
+  text="<div><div class='label'>Benchmarks</div><h2>Source tokens</h2><p>Six small programs, counted with <code>o200k_base</code>. Python was shorter on the dot product. These counts exclude prompts, retries and tests.</p>"+link("performance.html","See methods and runtime results")+"</div>"
+  "<section id='benchmarks'>"+text+"<div class='chart'>"+chart+"</div></section>"
+}
+home(examples){
+  setup="<section class='start'><div><h2>Run Tersyl locally</h2><p>Use Node.js 22 or later and Git. The compiler has no runtime dependencies.</p>"+link("install.html","Read the installation guide")+"</div>"+block("Terminal","git clone "+repo()+".git\ncd tersyl\nnpm run demo")+"</section>"
+  "<main class='wrap' id='main'>"+hero()+playground(examples)+features()+bench()+setup+"</main>"
+}
+
+# Build the documentation index, page outline and related links from one model.
+docs(pages,n){
+  page=pages[n]
+  nav=""
+  for i:len(pages){
+    p=pages[i]
+    if p.group!=null { nav+="<div class='label'>"+p.group+"</div>" }
+    nav+="<a "+(i==n?"aria-current='page' ":"")+"href='"+p.id+".html'>"+p.title+"</a>"
+  }
+  aside="<aside id='topics'>"+nav+"</aside>"
+  menu="<details class='smallnav'><summary>Documentation"+icon("down")+"</summary>"+nav+"</details>"
+  outline="<div class='label'>On this page</div>"
+  content="<h1>"+page.title+"</h1><p class='lead'>"+page.lead+"</p>"
+  for i:len(page.parts){
+    part=page.parts[i]
+    outline+=link("#"+part.id,part.title)
+    content+="<h2 id='"+part.id+"'>"+part.title+"</h2>"
+    for j:len(part.items){
+      x=part.items[j]
+      if x.kind=="code"{content+=block(x.label,x.text)}
+      else {content+=x.text}
+    }
+  }
+  prev=n>0?link(pages[n-1].id+".html","<small>Previous</small>"+pages[n-1].title):"<span></span>"
+  next=n+1<len(pages)?link(pages[n+1].id+".html","<small>Next</small>"+pages[n+1].title):link("index.html","<small>Explore</small>Home")
+  "<main id='main' class='wrap docs'>"+menu+aside+"<article>"+content+"<div class='pager'>"+prev+next+"</div></article><aside class='outline'>"+outline+"</aside></main>"
+}
+render(pages,n,examples){
+  body=n<0?home(examples):docs(pages,n)
+  header()+body+footer()
+}

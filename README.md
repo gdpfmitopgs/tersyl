@@ -1,5 +1,7 @@
 # Tersyl
 
+[Website](https://gdpfmitopgs.github.io/tersyl/) · [Install Tersyl](https://gdpfmitopgs.github.io/tersyl/install.html) · [Run the playground](https://gdpfmitopgs.github.io/tersyl/#playground)
+
 **A compact programming language for coding agents.** Write a numeric kernel in one expression, compile it to WebAssembly, and call it from a JSON service.
 
 ```text
@@ -15,6 +17,8 @@ The first line becomes a bounds-checked loop with a floating-point accumulator. 
 [Language reference](docs/language.md) · [Agent guide](AGENTS.md) · [Measurements](bench/README.md) · [Contribute](CONTRIBUTING.md)
 
 ## Run in 30 seconds
+
+Try the [browser playground](https://gdpfmitopgs.github.io/tersyl/#playground) without installing anything. Tersyl itself [renders the website](website/site.tyl).
 
 From this directory, run the demo and the test suite.
 

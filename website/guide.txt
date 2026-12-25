@@ -1,0 +1,272 @@
+PAGE install|Installation|Get started
+Run Tersyl from a checkout or install the command globally. Both paths use the same open-source compiler.
+## requirements|Requirements
+<ul><li><strong>Node.js 22 or later</strong> runs the compiler and the generated JavaScript host. Install it from <a href="https://nodejs.org/en/download">nodejs.org</a> with npm.</li><li><strong>Git</strong> downloads and updates the source. Use the <a href="https://git-scm.com/downloads">Git installer</a> or download the <a href="https://github.com/gdpfmitopgs/tersyl/archive/refs/tags/v0.1.0.zip">v0.1.0 ZIP</a> and extract it.</li><li>Use a terminal on Windows, macOS or Linux. No C compiler, Rust toolchain or separate WebAssembly runtime is required.</li></ul>
+
+::Terminal
+node --version
+npm --version
+git --version
+
+If you downloaded a ZIP, skip the Git check and open a terminal inside the extracted folder.
+## checkout|Get the compiler
+These commands select the exact release used by this guide. If you want the latest development code, leave out <code>--branch v0.1.0</code>.
+
+::Terminal
+git clone --branch v0.1.0 https://github.com/gdpfmitopgs/tersyl.git
+cd tersyl
+
+Run the demo from the repository root. The compiler has no third-party runtime dependencies.
+
+::Terminal
+npm run demo
+
+::Expected output
+{"dot":32,"fib":6765}
+## global|Install the CLI globally
+From the same directory, run the following to make <code>tersyl</code> available in other projects. Keep this checkout in place because npm may link to it.
+
+::Terminal
+npm install -g .
+tersyl --version
+
+The command should print <code>0.1.0</code>. On Windows, use <code>npm.cmd</code> and <code>tersyl.cmd</code> if PowerShell blocks script launchers.
+## local|Run without installing
+To avoid global changes, stay in the checkout and replace the word <code>tersyl</code> in each command with <code>node bin/tersyl.mjs</code>. From another directory use the full path to that file.
+
+::Terminal
+node bin/tersyl.mjs run examples/demo.tyl
+node bin/tersyl.mjs check examples/demo.tyl --json
+npm test
+## update|Update or uninstall
+In a Git checkout, fetch tags and switch to the release you want. The following switches back to the release this guide covers. Commit your own edits first. Rerun the global install command if needed.
+
+::Terminal
+git fetch --tags
+git switch --detach v0.1.0
+
+To remove the global command, use the command below. The source checkout and your programs stay on disk.
+
+::Terminal
+npm uninstall -g tersyl
+
+PAGE first|Your first program
+Create a small program, check it, run it and turn it into a standalone module.
+## create|Create a source file
+Save the following in a UTF-8 file named <code>hello.tyl</code>. Use a plain text editor. The examples assume you have <a href="install.html#global">installed the CLI</a>.
+
+::hello.tyl
+@squares(n)=sum(i:n,i*i)
+main(){
+  result=squares(10)
+  assert(result==285)
+  print(result)
+}
+
+The first line adds the squares of integers from zero through nine. The <code>@</code> prefix compiles that function to WebAssembly. The host calls it, checks the result and prints it.
+## run|Check and run
+::Terminal
+tersyl check hello.tyl --json
+tersyl run hello.tyl
+
+::Expected output
+{"ok":true}
+285
+
+Try changing the input to 4. The assertion now fails because the sum is 14. Update the expected value and run again.
+## arguments|Read an argument
+Program arguments follow <code>--</code>. The first argument is a string. Check for a missing value before converting it.
+
+::input.tyl
+@squares(n)=sum(i:n,i*i)
+main(){
+  assert(arg(0)!=null,"Pass an integer")
+  print(squares(int(arg(0))))
+}
+
+::Terminal
+tersyl run input.tyl -- 4
+## build|Build artifacts
+::Terminal
+tersyl build hello.tyl hello.mjs
+node hello.mjs
+tersyl build hello.tyl hello.wasm
+
+The first build embeds the host, runtime and kernels. It runs on Node 22+ without the Tersyl CLI. The second exports only WebAssembly kernels and memory. It omits the host function that prints the result. Choose a new output path to avoid overwriting another file.
+
+PAGE language|Language basics|Language
+Tersyl programs use ordinary functions for host work and typed functions for numeric kernels. The compiler checks both before execution.
+## functions|Functions and scope
+A function can use a single expression or a block. The final expression of its outer block is the return value. Use <code>return</code> to exit early. A runnable program needs a zero-argument <code>main()</code>.
+
+::gcd.tyl
+@gcd(a,b)=b==0?a:gcd(b,a%b)
+main()=print(gcd(42,30))
+
+Separate simple statements with newlines or semicolons. Use <code>#</code> for line comments. First assignment creates a local. A later assignment updates it. New names inside blocks stay local to those blocks.
+## loops|Branches and loops
+::count.tyl
+@count(n){
+  total=0
+  for i:n {
+    if i%2==0 { total+=1 }
+  }
+  total
+}
+main()=print(count(10))
+
+<code>for i:n</code> visits 0 through n−1 with a read-only index. <code>for n</code> repeats without an index. The count is evaluated once. <code>while condition</code> reevaluates before each iteration. <code>sum(i:n,term)</code> adds one term per index, starting from zero.
+## types|Kernel types
+<table><thead><tr><th>Type</th><th>Meaning</th></tr></thead><tbody><tr><td>i</td><td>Signed i32. Default parameter and result.</td></tr><tr><td>f</td><td>64-bit floating point. Write 2.0 or 1e3.</td></tr><tr><td>v</td><td>Read-only i32 vector.</td></tr><tr><td>d</td><td>Read-only f64 vector.</td></tr></tbody></table>
+
+::mean.tyl
+@mean(a:d):f=len(a)==0?0.0:sum(i:len(a),a[i])/float(len(a))
+main()=print(mean([1,2,3]))
+
+Every kernel path returns a scalar. Calls to other kernels and <code>len</code>, <code>int</code>, <code>float</code> and <code>sqrt</code> are allowed. Convert between i32 and f64 explicitly. Out-of-range vector access traps. Integer addition, subtraction and multiplication wrap. Integer division truncates toward zero and traps on division by zero or signed overflow.
+## host|Host data and builtins
+::values.tyl
+main(){
+  names=["Ada","Lin"]
+  push(names,"Jo")
+  person={name:names[0],count:len(names)}
+  print(json(person))
+}
+
+Host code uses JavaScript numbers, strings, booleans, arrays, objects and null. Use <code>parse</code> to decode JSON and <code>json</code> to encode it. <code>push</code> appends an item. Index and property assignments are unavailable in 0.1. Compare values with <code>==</code> and <code>!=</code>. Use <code>&amp;&amp;</code> and <code>||</code> for short-circuit logic.
+
+For precedence, conversions and the binary memory layout, see the <a href="https://github.com/gdpfmitopgs/tersyl/blob/main/docs/language.md">full language reference</a>.
+
+PAGE packages|Packages
+A Tersyl package is a single, self-contained source file. Install it under an alias and call its functions by name.
+## local|Install a local file
+Save this file beside your program, or use <code>examples/stats.tyl</code> from the repository.
+
+::stats.tyl
+EXAMPLE stats
+
+Run the installer from the directory containing the entry file.
+
+::Terminal
+tersyl add stats stats.tyl
+
+::use.tyl
+EXAMPLE use
+
+::Terminal
+tersyl run use.tyl
+
+The output is <code>5</code>. The alias in <code>use stats</code> must match the first argument to <code>add</code>. Functions in a package can call each other. Nested imports are unsupported.
+## pins|HTTPS packages
+Use an HTTPS URL pointing directly to a source file and supply a verified 64-character lowercase SHA-256 digest. Replace both placeholders before running this template.
+
+::Command template
+tersyl add stats HTTPS_URL SHA256
+
+Packages are limited to 1 MiB. Inspect both the source and the origin of the pin. A digest detects changes relative to that pin, but cannot tell you who created it.
+## restore|Restore dependencies
+Commit <code>tersyl.lock</code> and any local package sources. Keep <code>.tersyl/</code> out of version control. On a fresh checkout, review the lockfile and run the following in its directory.
+
+::Terminal
+tersyl install
+
+Valid cached files are reused. Missing or modified files are restored only when their source matches the digest. After an intentional dependency change, review the changes and rerun <code>add</code> to update the pin.
+
+PAGE api|HTTP and JSON
+Call a JSON endpoint or start a local service. Network operations are implicitly awaited in Tersyl.
+## server|Start a local API
+Save the following as <code>server.tyl</code>. The handler receives a request object containing <code>method</code>, <code>path</code>, <code>query</code> and <code>body</code>.
+
+::server.tyl
+EXAMPLE server
+
+::Terminal 1
+tersyl run server.tyl --listen
+
+Keep this terminal open. The server listens on <code>127.0.0.1:8787</code>. Stop it with Ctrl+C.
+## client|Send JSON
+In a second terminal, save and run this client. It posts two vectors and prints <code>16</code>.
+
+::client.tyl
+EXAMPLE client
+
+::Terminal 2
+tersyl run client.tyl --allow=http://127.0.0.1:8787
+
+Replace the body of <code>main</code> with <code>print(get("http://127.0.0.1:8787/").service)</code> to try a GET. Both functions accept an optional headers object as the last argument.
+## limits|Permissions and limits
+Pass one <code>--allow</code> per origin including its port. All paths on that origin become reachable. The client rejects redirects and times out after ten seconds. Server request bodies and client responses are limited to 1 MiB. Invalid JSON requests return 400, and handler failures return 500.
+
+This server is for loopback development. It has no authentication or TLS. Run only trusted programs. Network flags do not isolate the process.
+## embed|Use from JavaScript
+Build the server as a module, then call the numeric function without opening a port.
+
+::Terminal
+tersyl build server.tyl service.mjs
+
+::consumer.mjs
+import {create} from './service.mjs'
+const app = create()
+console.log(app.dot([1,2],[3,4]))
+
+::Terminal
+node consumer.mjs
+
+The result is <code>11</code>. Host exports that use network functions return promises to JavaScript. Kernel calls are synchronous.
+
+PAGE agents|CLI and AI agents|Reference
+Use machine-readable commands to discover the grammar, select a function, repair errors and test the result.
+## discover|Inspect the program
+From the repository root, request the grammar and builtin arities, then inspect a program.
+
+::Terminal
+tersyl spec
+tersyl inspect examples/primes.tyl
+tersyl context examples/primes.tyl primes
+
+The last command returns just one function with its immediate callers, dependencies and network effects. It requires a valid program. Use <code>check</code> first when the file contains errors.
+## diagnostics|Repair an error
+For example, if the body of <code>main()</code> refers to an undeclared name, <code>check</code> returns a structured diagnostic. Locations start at line 1, column 1.
+
+::Terminal
+tersyl check bad.tyl --json
+
+::Example diagnostic for main()=missing
+{"ok":false,"error":{"code":"E_NAME","message":"Unknown local missing","file":"bad.tyl","line":1,"column":8}}
+
+The command exits with status 1 on failure. Repair the first diagnostic and repeat until <code>{"ok":true}</code>. A successful check still needs tests for runtime behavior and external data.
+## commands|Command reference
+<table><thead><tr><th>Command</th><th>Purpose</th></tr></thead><tbody><tr><td>run FILE</td><td>Compile and run main(). Put flags before -- and arguments after it.</td></tr><tr><td>check FILE --json</td><td>Parse, type-check and validate WebAssembly.</td></tr><tr><td>inspect FILE</td><td>List names, signatures, targets and effects.</td></tr><tr><td>context FILE NAME</td><td>Get a function and its immediate links.</td></tr><tr><td>build FILE OUTPUT</td><td>Emit .mjs or .wasm.</td></tr><tr><td>add NAME SOURCE [SHA256]</td><td>Pin a package.</td></tr><tr><td>install</td><td>Restore locked sources.</td></tr><tr><td>spec</td><td>Print grammar and builtin arities.</td></tr></tbody></table>
+
+PAGE performance|Benchmarks
+Compare source length and local execution time on the examples included with Tersyl 0.1.
+## tokens|Source tokens
+The benchmark encodes each function separately with js-tiktoken. These six small tasks assume compatible inputs and successful requests. They exclude instructions, tests, permissions and repair attempts.
+
+<table><thead><tr><th>o200k_base</th><th>Tersyl</th><th>Python</th><th>JS arrow</th></tr></thead><tbody><tr><td>Dot product</td><td>19</td><td>17</td><td>20</td></tr><tr><td>Fibonacci</td><td>24</td><td>25</td><td>29</td></tr><tr><td>Squares</td><td>10</td><td>14</td><td>22</td></tr><tr><td>GCD</td><td>15</td><td>17</td><td>15</td></tr><tr><td>JSON name</td><td>7</td><td>16</td><td>15</td></tr><tr><td>Identity</td><td>5</td><td>6</td><td>5</td></tr><tr><th>Total</th><th>80</th><th>95</th><th>106</th></tr></tbody></table>
+
+::Terminal · repository root
+npm install --no-save --package-lock=false --ignore-scripts js-tiktoken@1.0.21
+npm run tokens
+## runtime|Runtime measurements
+A Windows x64 machine with an Intel Core i7-1265U and Node 22.23.2 ran 11 batches after three warmups. The table shows median milliseconds per call.
+
+<table><thead><tr><th>Task</th><th>Tersyl</th><th>JavaScript</th></tr></thead><tbody><tr><td>Count primes below 100,000</td><td>7.5424</td><td>7.2780</td></tr><tr><td>Dot product including typed-array copies</td><td>0.0713</td><td>0.0771</td></tr></tbody></table>
+
+::Terminal · repository root
+npm run bench
+
+The dot product used 65,536 pairs of f64 values. With data already in WebAssembly memory it took 0.0394 ms. These measurements exclude process startup. They cannot establish energy usage, overall agent cost or general speed advantages. See <a href="https://github.com/gdpfmitopgs/tersyl/tree/main/bench">the original scripts and methodology</a>.
+
+PAGE help|Troubleshooting
+Check the command, file location and permissions before changing your program.
+## path|Command not found
+Confirm <code>node --version</code> reports v22 or later. In the checkout, try <code>node bin/tersyl.mjs --version</code>. If it works, run <code>npm prefix -g</code> and check that the global executable directory is on PATH. Reopen the terminal. On Windows use <code>tersyl.cmd</code>. If global installation fails with a permissions error, use the local CLI instead.
+## type|Type or runtime errors
+An <code>E_TYPE</code> diagnostic often means a kernel mixes i32 and f64. Convert explicitly and check the result annotation. If a call traps at runtime, check array bounds, signed i32 ranges and division by zero. Compare the caller against <code>tersyl inspect</code>.
+## package|Missing or changed package
+Run <code>tersyl install</code> beside the lockfile. If a digest mismatches, restore the original source or review the updated package before repinning it. Keep the lockfile beside the entry file.
+## network|Connection refused
+Confirm the server is running with <code>--listen</code>, the port is free and the client allows the exact scheme, hostname and port. Use the same hostname in the code and the flag.
+## playground|Playground limitations
+The browser runs single-file examples in a worker with a two-second execution limit after startup. Use a browser with JavaScript, WebAssembly and Web Workers enabled. For package imports, arguments and network operations use the CLI. Report reproducible problems with a small example in <a href="https://github.com/gdpfmitopgs/tersyl/issues">GitHub Issues</a>.
